@@ -1,7 +1,7 @@
 
 from fastapi import FastAPI
 from pathlib import Path
-import pandas as pd
+import sqlite3
 
 app = FastAPI(
     title="CogniStream API",
@@ -11,10 +11,11 @@ app = FastAPI(
 
 BASE_DIR = Path(__file__).resolve().parents[2]
 
-REPORT_FILE = (
-    BASE_DIR / "data" / "processed"
-    / "combined_analytics_report.csv"
-)
+DB_FILE = BASE_DIR / "data" / "cognistream.db"
+
+
+def get_database_connection():
+    return sqlite3.connect(DB_FILE)
 
 
 @app.get("/")
@@ -32,27 +33,44 @@ def health():
 
 @app.get("/analytics")
 def get_analytics():
-    if not REPORT_FILE.exists():
-        return {"error": "Analytics report not found"}
+    if not DB_FILE.exists():
+        return {"error": "Database not found"}
 
-    df = pd.read_csv(REPORT_FILE)
+    connection = get_database_connection()
+    cursor = connection.cursor()
 
-    return df.to_dict(orient="records")
+    cursor.execute(
+        "SELECT * FROM developer_analytics"
+    )
+
+    records = cursor.fetchall()
+
+    connection.close()
+
+    return {
+        "total_records": len(records),
+        "analytics": records
+    }
 
 
 @app.get("/analytics/{developer_id}")
 def get_developer_analytics(developer_id: str):
-    if not REPORT_FILE.exists():
-        return {"error": "Analytics report not found"}
+    if not DB_FILE.exists():
+        return {"error": "Database not found"}
 
-    df = pd.read_csv(REPORT_FILE)
+    connection = get_database_connection()
+    cursor = connection.cursor()
 
-    result = df[
-        df["developer_id"].str.upper()
-        == developer_id.upper()
-    ]
+    cursor.execute("""
+        SELECT * FROM developer_analytics
+        WHERE UPPER(developer_id) = UPPER(?)
+    """, (developer_id,))
 
-    if result.empty:
+    records = cursor.fetchall()
+
+    connection.close()
+
+    if not records:
         return {"error": "Developer not found"}
 
-    return result.to_dict(orient="records")
+    return {"analytics": records}
