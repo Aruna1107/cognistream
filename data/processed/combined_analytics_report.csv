@@ -1,0 +1,4 @@
+developer_id,total_active_minutes,total_idle_minutes,total_commits,average_focus,average_flow_score,average_cognitive_load
+D001,170,60,4,3.75,74.79,32.0
+D002,175,65,4,3.5,71.46,33.38
+D003,98,22,3,4.0,80.83,25.0
