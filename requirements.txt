@@ -1,3 +1,4 @@
+
 pandas
 numpy
 matplotlib
@@ -5,3 +6,7 @@ seaborn
 scikit-learn
 jupyter
 streamlit
+fastapi
+uvicorn
+pytest
+httpx
